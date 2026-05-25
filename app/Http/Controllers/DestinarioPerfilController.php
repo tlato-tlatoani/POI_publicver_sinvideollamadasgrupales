@@ -10,11 +10,28 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 
+use App\Models\Post; //IMPORTAR MODELOS DE POST
+use App\Models\Photo;
+use App\Models\Rating;
+
 class DestinarioPerfilController extends Controller
 {
     public function show(Request $request): Response
     {
         $user = $request->user()->load('location');
+
+        // agregado: post del usuario
+         $userPosts = Post::with(['photos', 'ratings', 'user:id,username,profile_photo'])
+        ->where('user_id', Auth::id())
+        ->where('is_active', true)
+        ->latest()
+        ->get();
+
+         $redemptions = \App\Models\RewardRedemption::where('user_id', Auth::id())
+        ->with('reward')
+        ->get(); //agregado: recompensas
+
+
         return Inertia::render('Perfil', [
             'user' => [
                 'id' => $request->user()->id,
@@ -28,6 +45,10 @@ class DestinarioPerfilController extends Controller
                 'total_points' => $request->user()->total_points,
                 'location' => $user->location?->formatted_address,
             ],
+
+            'userPosts' => $userPosts, //renderizar posts del usuario
+             'redemptions' => $redemptions, //mostrar recompensas
+
         ]);
     }
 

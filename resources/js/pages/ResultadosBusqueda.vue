@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 
+
 defineProps<{
     q?: string;
     resultados: any[];
@@ -13,10 +14,9 @@ defineProps<{
 
     <section class="p-8">
         <!-- Si hay resultados -->
-        <div v-if="resultados.length > 0">
+        <div v-if="resultados.length > 0" class="grid grid-cols-3 gap-4">
             <div v-for="item in resultados" :key="item.id">
                 <!-- aquí luego pondrás tus cards -->
-                {{ item.titulo }}
             </div>
         </div>
 

@@ -74,4 +74,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Message::class, 'sender_id');
     }
 
+    //AGREGADO: SISTEMA DE RECOMPENSAS
+    public function rewards()
+    {
+        return $this->hasMany(RewardRedemption::class);
+    }
+
+    public function points()
+    {
+        return $this->hasMany(UserPoints::class);
+    }
 }

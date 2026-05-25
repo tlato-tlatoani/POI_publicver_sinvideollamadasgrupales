@@ -15,6 +15,10 @@ use App\Http\Controllers\PerfilExternoController;
 
 
 
+//-- Controllers agregados --
+use App\Http\Controllers\GroupTaskController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\RewardController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -26,9 +30,10 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
 
+
+Route::middleware(['auth', 'verified'])->group(function () {
+  
     // Perfil
     Route::get('/perfil', [DestinarioPerfilController::class, 'show'])->name('perfil');
     Route::patch('/perfil', [DestinarioPerfilController::class, 'update'])
@@ -43,12 +48,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Perfil externo
     Route::get('/usuarios/{user}', [PerfilExternoController::class, 'show'])
     ->name('usuarios.show');
-
-    Route::inertia('/publicaciones/crear', 'CrearPublicacion')->name('posts.create');
-    
-    Route::get('/recompensas', function () {
-        return Inertia::render('Recompensas');
-    });
 
     Route::get('/buscar', function (Request $request) {
         return Inertia::render('ResultadosBusqueda', [
@@ -77,6 +76,41 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/conversations/{conversation}/photo', [ConversationController::class, 'updatePhoto'])
         ->name('conversations.updatePhoto');
+
+
+        // Tasks
+    Route::get('/chats/{conversation}/tasks',[GroupTaskController::class, 'index'])
+        ->name('chats.tasks.index');
+
+    Route::post('/chats/{conversation}/tasks', [GroupTaskController::class, 'store'])
+        ->name('group.tasks.store');
+
+    Route::post('/group-tasks/{task}/complete', [GroupTaskController::class, 'complete'])
+        ->name('group.tasks.complete');
+
+
+        //publicaciones
+    
+    Route::get('/publicaciones', [PostController::class,'index'])->name('posts.index');
+
+    Route::inertia('/publicaciones/crear', 'CrearPublicacion')->name('posts.create');
+
+    Route::post('/publicaciones', [PostController::class, 'store'])->name('posts.store');
+
+    Route::get('/publicaciones/{post}', [PostController::class, 'show'])->name('posts.show');
+
+    Route::post('/publicaciones/{post}/comentarios', [PostController::class, 'comment'])->name('posts.comments.store');
+
+    Route::get('/dashboard', [PostController::class, 'dashboard']) ->name ('dashboard');
+
+    // Recompensas
+    
+    Route::get('/recompensas', [RewardController::class, 'index'])
+    ->name('recompensas.index');
+
+    Route::post('/recompensas/{reward}/canjear', [RewardController::class, 'redeem'])
+    ->name('recompensas.redeem');
+    
 });
 
 //socket

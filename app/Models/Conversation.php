@@ -13,9 +13,14 @@ class Conversation extends Model
         'created_by',
     ];
 
+    public function groupTasks()
+    {
+        return $this->hasMany(GroupTask::class);
+    }
+
     public function users()
     {
-        return $this->belongsToMany(User::class)
+        return $this->belongsToMany(User::class, 'conversation_user')
             ->withPivot(['joined_at', 'last_read_at'])
             ->withTimestamps();
     }

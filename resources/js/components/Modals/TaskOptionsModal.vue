@@ -1,5 +1,9 @@
 <script setup lang="ts">
 
+import axios from 'axios';
+
+const props = defineProps<{ conversationId: number }>();
+
 type GroupTask = {
     id: string;
     text: string;
@@ -8,19 +12,22 @@ type GroupTask = {
 
 const emit = defineEmits<{
     (e: 'close'): void;
-    (e: 'select-task', task: GroupTask): void;
+    (e: 'task-created'): void;
 }>();
 
 function close() {
     emit('close');
 }
 
-function selectTask(id: string, text: string) {
-    emit('select-task', {
-        id,
-        text,
-        completed: false,
+async function selectTask(type: string, description: string, required_amount: number, points: number) {
+    await axios.post(`/chats/${props.conversationId}/tasks`, {
+        type,
+        description,
+        required_amount,
+        points,
     });
+    emit('task-created'); 
+   emit('close');
 }
 
 </script>
@@ -57,7 +64,7 @@ function selectTask(id: string, text: string) {
                         alt="Cerrar"
                         class="h-[28px] w-[28px] md:h-[35px] md:w-[35px]"
                     />
-                </button>
+                </button>'comment_and_review', '3 reseñas en distintas publicaciones', 3, 10
             </div>
 
             <!-- Línea -->
@@ -75,7 +82,7 @@ function selectTask(id: string, text: string) {
                     </p>
 
                     <button
-                        @click="selectTask('reseñas-3', '10 puntos x 3 reseñas en distintas publicaciones')"
+                        @click="selectTask('comment_and_review', '3 reseñas en distintas publicaciones', 3, 10)"
                         class="h-[36px] w-[86px] shrink-0 rounded-[50px] bg-[#FF0808] text-[14px] font-semibold text-white shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition hover:opacity-80 md:h-[42px] md:w-[99px] md:text-[16px]"
                     >
                         Agregar
@@ -89,7 +96,7 @@ function selectTask(id: string, text: string) {
                     </p>
 
                     <button
-                        @click="selectTask('reseñas-6', '20 puntos x 6 reseñas en distintas publicaciones')"
+                        @click="selectTask('comment_and_review', '6 reseñas en distintas publicaciones', 6, 20)"
                         class="h-[36px] w-[86px] shrink-0 rounded-[50px] bg-[#FF0808] text-[14px] font-semibold text-white shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition hover:opacity-80 md:h-[42px] md:w-[99px] md:text-[16px]"
                     >
                         Agregar
@@ -103,7 +110,7 @@ function selectTask(id: string, text: string) {
                     </p>
 
                     <button
-                        @click="selectTask('post-1', '30 puntos x 1 publicación nueva')"
+                        @click="selectTask('publish', '30 puntos x 1 publicación nueva', 1, 30)"
                         class="h-[36px] w-[86px] shrink-0 rounded-[50px] bg-[#FF0808] text-[14px] font-semibold text-white shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition hover:opacity-80 md:h-[42px] md:w-[99px] md:text-[16px]"
                     >
                         Agregar
@@ -117,7 +124,7 @@ function selectTask(id: string, text: string) {
                     </p>
 
                     <button
-                        @click="selectTask('mensajes-10', '40 puntos x enviar 10 mensajes en el chat grupal')"
+                        @click="selectTask('send_messages', '40 puntos x enviar 10 mensajes en el chat grupal', 10, 40)"
                         class="h-[36px] w-[86px] shrink-0 rounded-[50px] bg-[#FF0808] text-[14px] font-semibold text-white shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition hover:opacity-80 md:h-[42px] md:w-[99px] md:text-[16px]"
                     >
                         Agregar
@@ -131,7 +138,7 @@ function selectTask(id: string, text: string) {
                     </p>
 
                     <button
-                        @click="selectTask('post-2', '50 puntos x 2 publicaciones nuevas')"
+                        @click="selectTask('publish', '50 puntos x 2 publicaciones nuevas', 2, 50)"
                         class="h-[36px] w-[86px] shrink-0 rounded-[50px] bg-[#FF0808] text-[14px] font-semibold text-white shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition hover:opacity-80 md:h-[42px] md:w-[99px] md:text-[16px]"
                     >
                         Agregar

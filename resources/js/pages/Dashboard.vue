@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted,computed, onBeforeUnmount } from 'vue';
+import CardPublicacion from '@/components/CardPublicacion.vue';
+
+const props = defineProps<{
+    topPosts: any[]
+    posts: any[]
+}>();
 
 const slides = [
     {
@@ -39,10 +45,12 @@ const currentSlide = ref(0);
 let interval: number | undefined;
 
 function nextSlide() {
+    if (!topSlides.value.length) return;
     currentSlide.value = (currentSlide.value + 1) % slides.length;
 }
 
 function prevSlide() {
+    if (!topSlides.value.length) return;
     currentSlide.value =
         currentSlide.value === 0 ? slides.length - 1 : currentSlide.value - 1;
 }
@@ -54,6 +62,36 @@ onMounted(() => {
 onBeforeUnmount(() => {
     clearInterval(interval);
 });
+
+
+// CARRUSEL MEJORES RESEÑAS
+const currentTopSlide = ref(0);
+
+const topSlides = computed(() => {
+
+    if (!props.topPosts) return [];
+
+    const chunkSize = 3;
+    const chunks = [];
+
+    for (let i = 0; i < props.topPosts.length; i += chunkSize) {
+        chunks.push(props.topPosts.slice(i, i + chunkSize));
+    }
+
+    return chunks;
+});
+
+function nextTopSlide() {
+    currentTopSlide.value =
+        (currentTopSlide.value + 1) % topSlides.value.length;
+}
+
+function prevTopSlide() {
+    currentTopSlide.value =
+        currentTopSlide.value === 0
+            ? topSlides.value.length - 1
+            : currentTopSlide.value - 1;
+}
 </script>
 
 <template>
@@ -115,8 +153,77 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
+
+         <!--CARRUSEL CARDS-->
+
         <div class="mt-8">
-            <!-- aquí después puedes poner publicaciones, tarjetas, recomendaciones, etc. -->
+            <h4 class="min-w-0 truncate font-['Nunito_Sans'] text-[18px] font-bold text-[#442F2F] sm:text-[24px] mt-10">
+                Mejores Reseñas
+            </h4>
+
+            <div class="relative mt-6">
+
+            <!-- SLIDES -->
+            <div class="overflow-hidden rounded-3xl"">
+                <div
+                    class="flex transition-transform duration-500"
+                    :style="{
+                        transform: `translateX(-${currentTopSlide * 100}%)`
+                    }"
+                >
+
+                    <!-- SLIDE -->
+                    <div
+                        v-for="(group, index) in topSlides"
+                        :key="index"
+                        class="min-w-full grid grid-cols-1 md:grid-cols-3 gap-6"
+                    >
+
+                        <!-- CARD -->
+                        <CardPublicacion
+                            v-for="post in group"
+                            :key="post.id"
+                            :post="post"
+                        />
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTON IZQUIERDA -->
+            <button
+                @click="prevTopSlide"
+                class="absolute left-[-20px] top-1/2 -translate-y-1/2 bg-[#FF7608] shadow-md rounded-full w-10 h-10 flex items-center justify-center"
+            >
+                ‹
+            </button>
+
+            <!-- BOTON DERECHA -->
+            <button
+                @click="nextTopSlide"
+                class="absolute right-[-20px] top-1/2 -translate-y-1/2 bg-[#FF7608] shadow-md rounded-full w-10 h-10 flex items-center justify-center"
+            >
+                ›
+            </button>
+
+        </div>
+        </div>
+
+        <!--Publicaciones en genral-->
+        <div class="mt-8">
+              <h4 class="min-w-0 truncate font-['Nunito_Sans'] text-[18px] font-bold text-[#442F2F] sm:text-[24px] mt-10">
+                Explorar
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <CardPublicacion
+                    v-for="post in posts"
+                    :key="post.id"
+                    :post="post"
+                />
+
+            </div>
         </div>
     </section>
 </template>

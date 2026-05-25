@@ -1,57 +1,68 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
 import TaskOptionsModal from '@/components/Modals/TaskOptionsModal.vue';
 
 const emit = defineEmits<{
     (e: 'back'): void;
-    (e: 'create-task'): void;
 }>();
 
+const props = defineProps<{ conversationId: number }>();
+const showSuccessMessage = ref(false);
+
+
+
 type GroupTask = {
-    id: string;
-    text: string;
-    completed: boolean;
+    id: number;
+    description: string;
+    type: string;
+    required_amount: number;
+    points: number;
+    progress: number;
+    completed_at: string | null;
+    claimed_at: string | null;
 };
 
 const showTaskModal = ref(false);
 const tasks = ref<GroupTask[]>([]);
 
-function addTask(task: GroupTask) {
-    const alreadyExists = tasks.value.some((item) => item.id === task.id);
-
-    if (alreadyExists) {
-return;
+//Cargar tareas
+async function cargarTareas() {
+    const res = await axios.get(`/chats/${props.conversationId}/tasks`);
+    tasks.value = res.data;
 }
 
-    tasks.value.push(task);
-    showTaskModal.value = false;
-}
+onMounted(cargarTareas);
 
-function toggleTask(taskId: string) {
+async function toggleTask(taskId: number) {
     const task = tasks.value.find((item) => item.id === taskId);
 
-    if (task) {
-        task.completed = !task.completed;
+   if (!task) return;
+
+   const res = await axios.post(`/group-tasks/${taskId}/complete`);
+
+   if (res.data.ok){
+    task.progress = res.data.progress;
+    if (res.data.completed) {
+        task.completed_at = new Date().toISOString();
     }
+   }
 }
 
 function goBack() {
     emit('back');
 }
 
-//function createTask() {
-    emit('create-task');
-//}
+async function handleTaskCreated() {
+    await cargarTareas();
 
-//function openTaskModal() {
-    showTaskModal.value = true;
-//}
-
-//function closeTaskModal() {
     showTaskModal.value = false;
-//}
+    showSuccessMessage.value = true;
 
-
+    setTimeout(() => {
+        showSuccessMessage.value = false;
+    }, 2000);
+}
 
 </script>
 
@@ -63,6 +74,7 @@ function goBack() {
                 <h2 class="text-[20px] font-bold text-[#FF7608]">
                     Tareas grupales
                 </h2>
+
 
                 <button type="button" @click="goBack">
                     <img
@@ -95,6 +107,13 @@ function goBack() {
                 v-if="tasks.length > 0"
                 class="mt-[28px] flex w-full flex-col items-start gap-[28px]"
             >
+            <!--mensaje de tarea agregada-->
+                <div
+                    v-if="showSuccessMessage"
+                    class="mt-4 rounded bg-green-100 p-2 text-green-700 font-bold"
+                >
+                    Tarea agregada correctamente 
+                </div>
                 <button
                     v-for="task in tasks"
                     :key="task.id"
@@ -103,13 +122,13 @@ function goBack() {
                     @click="toggleTask(task.id)"
                 >
                     <img
-                        :src="task.completed ? '/icons/Check circle.svg' : '/icons/Circle.svg'"
+                        :src="task.completed_at ? '/icons/Check circle.svg' : '/icons/Circle.svg'"
                         alt="Estado tarea"
                         class="h-[33px] w-[33px] shrink-0"
                     />
 
                     <span class="min-w-0 flex-1 break-words font-['Nunito_Sans'] text-[20px] font-bold text-[#EBC119]">
-                        {{ task.text }}
+                        {{ task.description }}
                     </span>
                 </button>
             </div>
@@ -132,8 +151,18 @@ function goBack() {
 
         <TaskOptionsModal
             v-if="showTaskModal"
+            :conversation-id="conversationId"
             @close="showTaskModal = false"
-            @select-task="addTask"
+            @task-created="handleTaskCreated"
         />
     </div>
 </template>
+
+<style scoped>
+.fade-enter-active, .fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+.fade-enter-from, .fade-leave-to {
+    opacity: 0;
+}
+</style>
